@@ -29,3 +29,10 @@ output/
 # local agent/design tooling, not part of the site
 .agents/
 .impeccable/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

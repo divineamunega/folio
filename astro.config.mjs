@@ -28,18 +28,12 @@ export default defineConfig({
     plugins: [tailwindcss()],
     build: {
       cssMinify: 'lightningcss',
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            'gsap': ['gsap'],
-          }
-        }
-      }
     }
   },
 
   integrations: [react()],
   compressHTML: true,
+  session: false,
 
   build: {
     inlineStylesheets: 'auto',

@@ -6,16 +6,18 @@
     "dev": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "generate-types": "cf workers types",
+    "deploy": "cf deploy"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.13",
-    "@astrojs/react": "^4.2.5",
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/react": "^7.1.10",
     "@fingerprintjs/fingerprintjs": "^5.0.1",
     "@tailwindcss/vite": "^4.1.4",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "astro": "^5.7.6",
+    "astro": "^7.5.2",
     "canvas-confetti": "^1.9.4",
     "gsap": "^3.13.0",
     "ioredis": "^5.8.2",
@@ -29,7 +31,9 @@
     "tailwindcss": "^4.1.4"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@types/canvas-confetti": "^1.9.0",
+    "cf": "^1.2.0",
     "prettier": "^3.5.3",
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.6.11",
