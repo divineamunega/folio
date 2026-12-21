@@ -105,13 +105,19 @@ function getArticleTags(article: DevArticleSummary): string[] {
   return article.tags?.split(",").map((tag) => tag.trim()) ?? [];
 }
 
+// The DEV articles were cross-posted with canonical URLs on the old domain.
+const portfolioOrigins = new Set([
+  new URL(siteConfig.url).origin,
+  "https://divinne.xyz",
+]);
+
 function getPortfolioSlug(article: DevArticleSummary): string {
   try {
     const canonicalUrl = new URL(article.canonical_url);
     const blogPrefix = `${new URL(siteConfig.url).pathname.replace(/\/$/, "")}/blog/`;
 
     if (
-      canonicalUrl.origin === new URL(siteConfig.url).origin &&
+      portfolioOrigins.has(canonicalUrl.origin) &&
       canonicalUrl.pathname.startsWith(blogPrefix)
     ) {
       return canonicalUrl.pathname.slice(blogPrefix.length).replace(/\/$/, "");
@@ -128,6 +134,7 @@ function normalizeArticle(article: DevArticle): PortfolioPost {
   const profilePicture =
     article.user.profile_image ?? article.user.profile_image_90;
   const slug = getPortfolioSlug(article);
+  const publishedAt = migratedArticleDates[slug] ?? article.published_at;
 
   return {
     id: article.id,
@@ -136,8 +143,8 @@ function normalizeArticle(article: DevArticle): PortfolioPost {
     slug,
     url: article.url,
     canonicalUrl: article.canonical_url,
-    publishedAt: migratedArticleDates[slug] ?? article.published_at,
-    updatedAt: article.edited_at ?? article.published_at,
+    publishedAt,
+    updatedAt: article.edited_at ?? publishedAt,
     readTimeInMinutes: article.reading_time_minutes,
     content: {
       markdown: article.body_markdown ?? "",
