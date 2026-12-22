@@ -4,6 +4,9 @@ export default defineConfig({
 	worker: {
 		name: "folio",
 		domains: ["divinne.dev"],
+		// Keep the old URL up: links and dev.to posts still point at it.
+		workersDev: true,
+		previewUrls: true,
 		compatibilityDate: "2026-09-23",
 		compatibilityFlags: [
 			"nodejs_compat",
