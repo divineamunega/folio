@@ -1,111 +1,45 @@
 import type { APIRoute } from 'astro';
-import redis from '../../../lib/redis';
+import { countLikes, toggleLike } from '../../../lib/likes';
+
+export const prerender = false;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
 export const GET: APIRoute = async ({ params }) => {
   const { slug } = params;
-
-  if (!slug) {
-    return new Response(JSON.stringify({ error: 'Slug is required' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (!slug) return json({ error: 'Slug is required' }, 400);
 
   try {
-    // Get like count for this post
-    const likeCount = await redis.get(`post:${slug}:likes`);
-    
-    return new Response(
-      JSON.stringify({ 
-        slug,
-        likes: parseInt(likeCount || '0') 
-      }),
-      {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ slug, likes: await countLikes(slug) });
   } catch (error) {
     console.error('Error fetching likes:', error);
-    return new Response(
-      JSON.stringify({ error: 'Failed to fetch likes' }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ error: 'Failed to fetch likes' }, 500);
   }
 };
 
 export const POST: APIRoute = async ({ params, request }) => {
   const { slug } = params;
+  if (!slug) return json({ error: 'Slug is required' }, 400);
 
-  if (!slug) {
-    return new Response(JSON.stringify({ error: 'Slug is required' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  let fingerprint: unknown;
+  try {
+    ({ fingerprint } = await request.json());
+  } catch {
+    return json({ error: 'Invalid JSON body' }, 400);
+  }
+  if (typeof fingerprint !== 'string' || !fingerprint) {
+    return json({ error: 'Fingerprint is required' }, 400);
   }
 
   try {
-    const body = await request.json();
-    const { fingerprint } = body;
-
-    if (!fingerprint) {
-      return new Response(
-        JSON.stringify({ error: 'Fingerprint is required' }),
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
-    }
-
-    // Check if this fingerprint has already liked this post
-    const hasLiked = await redis.sismember(
-      `post:${slug}:fingerprints`,
-      fingerprint
-    );
-
-    let likes: number;
-
-    if (hasLiked) {
-      // Unlike: remove fingerprint and decrement count
-      await redis.srem(`post:${slug}:fingerprints`, fingerprint);
-      likes = await redis.decr(`post:${slug}:likes`);
-      
-      // Ensure likes don't go below 0
-      if (likes < 0) {
-        await redis.set(`post:${slug}:likes`, 0);
-        likes = 0;
-      }
-    } else {
-      // Like: add fingerprint and increment count
-      await redis.sadd(`post:${slug}:fingerprints`, fingerprint);
-      likes = await redis.incr(`post:${slug}:likes`);
-    }
-
-    return new Response(
-      JSON.stringify({
-        slug,
-        likes,
-        hasLiked: !hasLiked,
-      }),
-      {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    const result = await toggleLike(slug, fingerprint);
+    return json({ slug, ...result });
   } catch (error) {
     console.error('Error toggling like:', error);
-    return new Response(
-      JSON.stringify({ error: 'Failed to toggle like' }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ error: 'Failed to toggle like' }, 500);
   }
 };
-
-export const prerender = false;

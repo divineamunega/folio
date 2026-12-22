@@ -58,7 +58,7 @@ const { slug } = Astro.props;
 		private hasLiked: boolean = false;
 		private likeCount: number = 0;
 		private isLoading: boolean = false;
-		private redisAvailable: boolean = true;
+		private apiAvailable: boolean = true;
 
 		constructor(container: HTMLElement) {
 			this.container = container;
@@ -109,7 +109,7 @@ const { slug } = Astro.props;
 
 				const data: LikeResponse = await response.json();
 				this.likeCount = data.likes;
-				this.redisAvailable = true;
+				this.apiAvailable = true;
 
 				const localData = this.getLocalData();
 				this.hasLiked = localData.hasLiked;
@@ -117,7 +117,7 @@ const { slug } = Astro.props;
 				this.updateUI();
 			} catch (error) {
 				console.warn("Redis unavailable, using localStorage only:", error);
-				this.redisAvailable = false;
+				this.apiAvailable = false;
 
 				const localData = this.getLocalData();
 				this.likeCount = localData.count;
@@ -158,7 +158,7 @@ const { slug } = Astro.props;
 			this.saveLocalData();
 
 			// Try to sync with server if available (async)
-			if (this.redisAvailable) {
+			if (this.apiAvailable) {
 				this.isLoading = true;
 
 				try {
@@ -188,7 +188,7 @@ const { slug } = Astro.props;
 						"Failed to sync with server, using localStorage only:",
 						error,
 					);
-					this.redisAvailable = false;
+					this.apiAvailable = false;
 				} finally {
 					this.isLoading = false;
 				}

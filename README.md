@@ -1,38 +1,30 @@
 # folio
 
-Source for [folio.divinne.workers.dev](https://folio.divinne.workers.dev), the portfolio of Divinne Amunega, a software engineer in Lagos building backend and AI-integrated systems. I'm currently building [PhishCore](https://phishcore.com).
+Source for [divinne.dev](https://divinne.dev), the portfolio of Divinne Amunega, a software engineer in Lagos building backend and AI-integrated systems. I'm currently building [PhishCore](https://phishcore.com).
 
 ## Stack
 
-- **[Astro 5](https://astro.build)** with React 19 islands for the interactive parts
+- **[Astro 7](https://astro.build)** with React 19 islands for the interactive parts
 - **Tailwind CSS 4** for styling, with GSAP and Lenis for scroll and entrance motion
 - **Cloudflare Workers** via `@astrojs/cloudflare`: project pages are prerendered, while the homepage, blog, and API routes run on the worker
-- **Redis** (`ioredis`) for blog post like counts, deduplicated by browser fingerprint
+- **Cloudflare D1** for blog post like counts, one row per post and browser fingerprint
 - **dev.to API** as the blog source, cached for five minutes
 
 ## Running locally
 
-Requires Node 20+ and [pnpm](https://pnpm.io).
+Requires Node 22.23.4+ and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
-cp .env.example .env   # optional: only needed for blog likes
+npx cf d1 migrations apply ad951ff7-a26e-4dbb-996d-97b39936b8b3 --local   # likes table
 pnpm dev               # http://localhost:4321
 ```
-
-Without Redis the site still runs. Only the like counts on blog posts fail.
 
 | Command        | What it does                                 |
 | :------------- | :------------------------------------------- |
 | `pnpm dev`     | Dev server on `localhost:4321`               |
 | `pnpm build`   | Production build to `dist/`                  |
 | `pnpm preview` | Serve the production build locally           |
-
-## Environment
-
-| Variable          | Used for                    | Default                  |
-| :---------------- | :-------------------------- | :----------------------- |
-| `folio_REDIS_URL` | Blog likes (`/api/likes/*`) | `redis://localhost:6379` |
 
 ## Where the content lives
 
@@ -49,9 +41,10 @@ Each entry in `projects.ts` generates a page at `/projects/<slug>`.
 
 ## Deploying
 
+Pushes to `master` deploy through Workers Builds (`npx cf build`, then `npx cf deploy --prebuilt`). To deploy by hand:
+
 ```sh
-pnpm build
-npx wrangler deploy
+pnpm run deploy
 ```
 
-Worker settings are in `wrangler.jsonc`.
+Worker settings, the `divinne.dev` domain and the D1 binding are in `cloudflare.config.ts`. Schema changes go in `migrations/`; apply them with `npx cf d1 migrations apply <database id>` before deploying code that needs them.

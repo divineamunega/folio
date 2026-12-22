@@ -9,7 +9,7 @@ import cloudflare from '@astrojs/cloudflare';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://folio.divinne.workers.dev',
+  site: 'https://divinne.dev',
 
   adapter: cloudflare({
     imageService: 'compile',

@@ -1,13 +1,9 @@
 import { bindings, defineConfig } from "cf/config";
 
-/**
- * Secret-like files were detected but not read or migrated: .env.example. Only `secrets.required` entries are migrated.
- * @see https://developers.cloudflare.com/workers/configuration/secrets/
- */
-
 export default defineConfig({
 	worker: {
 		name: "folio",
+		domains: ["divinne.dev"],
 		compatibilityDate: "2026-09-23",
 		compatibilityFlags: [
 			"nodejs_compat",
@@ -18,6 +14,8 @@ export default defineConfig({
 		},
 		env: {
 			ASSETS: bindings.assets(),
+			// Blog likes. Schema lives in migrations/.
+			LIKES_DB: bindings.d1({ id: "ad951ff7-a26e-4dbb-996d-97b39936b8b3" }),
 		},
 	},
 });
