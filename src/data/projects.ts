@@ -30,6 +30,74 @@ export const projects = {
     ],
     category: "Security Platform",
   },
+  present: {
+    title: "Present",
+    year: "2026",
+    description:
+      "Group gifting for Nigeria, preparing to launch: friends chip in towards a wishlist from one link, and the person celebrating withdraws to their bank. The hard part is the money: every payment has to be counted exactly once.",
+    longDescription:
+      "Present gives someone one link for a cash gift or a full wishlist, so nobody has to post an account number in the group chat. Friends pick an item or chip in, and can add a letter that stays sealed until the day. A friend can also start one on someone's behalf, as a surprise if they like. It is an Astro app with React islands on Cloudflare Workers, using D1 with Drizzle for data and R2 for media. The site is up, and the payment side is waiting on final provider confirmations before launch.",
+    tags: [
+      "TypeScript",
+      "Cloudflare Workers",
+      "Astro",
+      "React",
+      "D1",
+      "Drizzle",
+    ],
+    liveUrl: "https://getpresent.shop",
+    imageUrl: "/projects/present.png",
+    videoUrl: "",
+    features: [
+      "One shareable link for a cash gift or a wishlist",
+      "Wishlist items imported from online stores",
+      "Contributions by card or bank transfer, with no account needed to give",
+      "Sealed letters with text, photos, and voice notes",
+      "Presents started by a friend, including surprises",
+      "Withdrawals to a Nigerian bank account",
+    ],
+    challenges:
+      "Payment providers retry webhooks, deliver them late, and sometimes miss them. Present confirms each payment with the provider before crediting it, counts repeated webhooks once, and still settles a bank transfer that arrives after its checkout expired. Payments and withdrawals run as explicit state machines, and a daily check compares recorded balances with the provider's and flags any mismatch. Gifts are designed to go straight to an account held for the recipient, so Present never holds their money.",
+    seoKeywords: [
+      "group gifting platform Nigeria",
+      "wishlist app Nigeria",
+      "payment integration developer Nigeria",
+      "fintech backend engineer",
+      "Cloudflare Workers developer",
+    ],
+    category: "Gifting & Payments",
+  },
+  mirror: {
+    title: "Mirror",
+    year: "2026",
+    description:
+      "Open-source desktop app that puts Bible verses on screen in church, used in a live service by Dominion Impact Church, Lagos. It has to keep up with a preacher in real time, and never lose the screen mid-service.",
+    longDescription:
+      'Mirror is built for the volunteer in the media booth. They type a reference like "jn 3 16", move through verses with the arrow keys, and each verse goes out as an NDI source for OBS, vMix, or ProPresenter, or straight to a projector. It is written in Rust with a Slint interface, reads Bibles from SQLite, and works offline with the KJV, ASV, and WEB included. Installers are released for Windows, macOS, and Linux.',
+    tags: ["Rust", "Slint", "SQLite", "NDI", "GitHub Actions"],
+    liveUrl: "https://usemirror.pages.dev",
+    githubUrl: "https://github.com/divineamunega/mirror",
+    imageUrl: "/projects/mirror.png",
+    videoUrl: "",
+    features: [
+      "Keyboard-first verse search and navigation",
+      "1080p NDI output with crossfades",
+      "Full-screen projector output without OBS",
+      "Works offline with three Bible versions included",
+      "Restores the live verse after a crash or restart",
+      "Installers for Windows, macOS, and Linux",
+    ],
+    challenges:
+      "Projection bugs happen mid-service and are hard to reproduce: a slow lookup overwrites a newer verse, or an output stops and nobody notices. Mirror keeps every stateful decision in an explicit state machine with no clock or IO inside, so simulated services can be tested with crashes and out-of-order replies. A single renderer draws both the preview and the output, so what the operator sees is the frame the church sees.",
+    seoKeywords: [
+      "church presentation software",
+      "Bible verse projection software",
+      "NDI Bible verses OBS",
+      "Rust desktop app developer",
+      "open source church software",
+    ],
+    category: "Desktop Software",
+  },
   clashgrid: {
     title: "ClashGrid",
     year: "2026",
@@ -345,7 +413,9 @@ export const projects = {
 // at the front of the portfolio instead of relying on the year alone.
 export const projectOrder = [
   "phishcore",
+  "present",
   "awaledger",
+  "mirror",
   "praisejah",
   "clashgrid",
   "everbright",
