@@ -1,113 +1,271 @@
 ---
 /**
  * Projects Section
- * Displays grid of project cards
+ * Lead projects on full plates, then an index of everything else
  */
 
 import Section from "../layout/Section.astro";
-import { orderedProjects } from "../../data/projects";
+import Icon from "../ui/Icon.astro";
+import ProjectPlate from "../ui/ProjectPlate.astro";
+import ProjectShot from "../ui/ProjectShot.astro";
+import { indexedProjects, leadProjects } from "../../data/projects";
+
+const [lead, ...plates] = leadProjects;
 ---
 
 <Section id="projects" ariaLabel="Selected work projects">
-  <div class="split-layout">
-    <div class="sidebar space-y-4">
-      <h2
-        class="text-text-main text-3xl font-medium tracking-tight md:text-4xl"
+  <div class="mb-14 grid gap-8 md:mb-20 md:grid-cols-12 md:items-end">
+    <h2
+      class="text-text-main text-[clamp(2.75rem,7vw,5.75rem)] leading-[0.96] font-black tracking-[-0.035em] text-balance md:col-span-8"
+    >
+      Selected work.
+    </h2>
+    <div class="space-y-6 md:col-span-4 md:pb-2">
+      <p
+        class="text-text-muted max-w-[42ch] text-base leading-relaxed text-pretty"
       >
-        Selected Work
-      </h2>
-      <p class="text-text-muted max-w-sm text-base leading-relaxed font-light">
-        Recent product work, business platforms, and technical experiments.
+        Products I’ve built, from a security platform to a Rust app that runs on
+        Sunday mornings.
       </p>
-      <a class="archive-link" href="/projects"
-        >Browse the full archive <span aria-hidden="true">↗</span></a
+      <a
+        href="/projects"
+        class="group text-text-main hover:text-accent inline-flex items-center gap-2 text-sm font-semibold transition-colors"
       >
-    </div>
-    <div class="list">
-      {
-        orderedProjects.map((project) => (
-          <a href={`/projects/${project.slug}`} class="item-row group">
-            <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-              <div class="max-w-xl space-y-2">
-                <div class="flex items-center gap-3">
-                  <span class="text-text-muted font-mono text-xs">
-                    {project.year}
-                  </span>
-                  <h3 class="text-text-main group-hover:text-accent text-xl font-medium transition-colors">
-                    {project.title}
-                  </h3>
-                </div>
-                <p class="text-text-muted text-sm leading-relaxed">
-                  {project.description}
-                </p>
-              </div>
-              <div class="flex max-w-xs flex-wrap gap-2 md:justify-end">
-                {project.tags.slice(0, 3).map((tag) => (
-                  <span class="bg-border-default/20 text-text-muted px-2 py-1 font-mono text-xs">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </a>
-        ))
-      }
+        <span>See every project</span>
+        <Icon
+          name="arrow-right"
+          class="transition-transform duration-300 group-hover:translate-x-1"
+        />
+      </a>
     </div>
   </div>
 
-  <style>
-    .split-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 3rem;
+  <div class="wall">
+    <div class="wall-lead">
+      <ProjectPlate project={lead} variant="lead" loading="eager" />
+    </div>
+    {
+      plates.map((project) => (
+        <div class="wall-item">
+          <ProjectPlate project={project} />
+        </div>
+      ))
     }
-    @media (min-width: 768px) {
-      .split-layout {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: 4rem;
-      }
-      .sidebar {
-        grid-column: span 4;
-        position: sticky;
-        top: 7rem;
-        height: fit-content;
-      }
-      .list {
-        grid-column: span 8;
-      }
-    }
-    .list {
-      display: flex;
-      flex-direction: column;
-    }
-    .item-row {
-      display: block;
-      border-bottom: 1px solid var(--color-border-default);
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      padding: 2.5rem 0;
-    }
-    .item-row:first-child {
-      border-top: 1px solid var(--color-border-default);
-    }
-    .item-row:hover {
-      border-color: var(--color-text-main);
-      padding-left: 1rem;
-    }
-    .archive-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      width: fit-content;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--color-text-main);
-      text-decoration: underline;
-      text-decoration-color: var(--color-accent);
-      text-underline-offset: 0.35rem;
-      transition: color 0.2s ease;
-    }
-    .archive-link:hover {
-      color: var(--color-accent);
-    }
-  </style>
+  </div>
+
+  <div class="index" data-project-index>
+    <div>
+      <h3 class="index-title">More projects</h3>
+      <ul>
+        {
+          indexedProjects.map((project, i) => (
+            <li>
+              <a href={`/projects/${project.slug}`} data-index={i}>
+                <ProjectShot
+                  project={project}
+                  sizes="96px"
+                  decorative
+                  class="index-thumb"
+                />
+                <span class="index-name">{project.title}</span>
+                <span class="index-kind">{project.category}</span>
+                <span class="index-year">{project.year}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="index-preview" aria-hidden="true">
+      <div class="index-stage">
+        {
+          indexedProjects.map((project, i) => (
+            <div
+              class="index-slide"
+              data-slide={i}
+              data-active={i === 0 ? "" : undefined}
+            >
+              <ProjectShot project={project} sizes="480px" decorative />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
 </Section>
+
+<style>
+  .wall {
+    display: grid;
+    gap: 3.5rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+  @media (min-width: 768px) {
+    .wall {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: 5rem;
+    }
+    .wall-lead {
+      grid-column: 1 / -1;
+    }
+    /* Alternate wide and narrow; both plates in a row share one height. */
+    .wall-item {
+      grid-column: span 5;
+      --shot-ratio: auto;
+    }
+    .wall-item:nth-child(4n + 2),
+    .wall-item:nth-child(4n + 5) {
+      grid-column: span 7;
+    }
+    .wall-item :global(.plate-shot) {
+      height: clamp(19rem, 34vw, 27rem);
+    }
+  }
+
+  .index {
+    display: grid;
+    gap: 4rem;
+    margin-top: clamp(5rem, 9vw, 8rem);
+  }
+  .index-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    border-top: 1px solid var(--color-border-default);
+  }
+  li:last-child {
+    border-bottom: 1px solid var(--color-border-default);
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    padding: 0.875rem 0;
+  }
+  li :global(.index-thumb) {
+    grid-row: span 2;
+  }
+  .index-name {
+    align-self: end;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .index-kind {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  .index-year {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-variant-numeric: tabular-nums;
+  }
+  .index-kind,
+  .index-year {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+  .index-preview {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .index {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    li a {
+      grid-template-columns: minmax(0, 1fr) 13rem 2.5rem;
+      padding: 1.15rem 0;
+    }
+    li :global(.index-thumb) {
+      display: none;
+    }
+    .index-name,
+    .index-kind,
+    .index-year {
+      grid-row: 1;
+      align-self: baseline;
+    }
+    .index-name {
+      font-size: 1.375rem;
+      transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    li a:hover .index-name,
+    li a:focus-visible .index-name {
+      transform: translateX(0.6rem);
+    }
+    .index-preview {
+      display: block;
+    }
+    .index-stage {
+      position: sticky;
+      top: 6.5rem;
+      display: grid;
+    }
+    .index-slide {
+      grid-area: 1 / 1;
+      --shot-ratio: 1;
+      --shot-inset: 16% 0 16% 12%;
+      clip-path: inset(100% 0 0);
+      transition: clip-path 0s 500ms;
+    }
+    .index-slide[data-active] {
+      z-index: 1;
+      clip-path: inset(0);
+      transition: clip-path 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .index-name,
+    .index-slide,
+    .index-slide[data-active] {
+      transition: none;
+    }
+    li a:hover .index-name,
+    li a:focus-visible .index-name {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const index = document.querySelector("[data-project-index]");
+  if (index) {
+    const show = (event: Event) => {
+      const row = (event.target as Element).closest<HTMLElement>(
+        "a[data-index]",
+      );
+      if (!row) return;
+      index.querySelectorAll<HTMLElement>("[data-slide]").forEach((slide) => {
+        slide.toggleAttribute(
+          "data-active",
+          slide.dataset.slide === row.dataset.index,
+        );
+      });
+    };
+    // The hidden slides are clipped, so the browser never lazy-loads them.
+    // Fetch them as the index approaches, and only where the preview shows.
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        index
+          .querySelectorAll<HTMLImageElement>("[data-slide] img")
+          .forEach((img) => (img.loading = "eager"));
+      },
+      { rootMargin: "600px" },
+    ).observe(index.querySelector(".index-preview")!);
+    index.addEventListener("pointerover", show);
+    index.addEventListener("focusin", show);
+  }
+</script>

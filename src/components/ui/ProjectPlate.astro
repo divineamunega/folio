@@ -1,0 +1,257 @@
+---
+/**
+ * Project Plate
+ * A project as an exhibit: the shot on its plate, with a caption. The `lead`
+ * variant sets the caption on the plate itself.
+ */
+
+import type { Project } from "../../data/projects";
+import ProjectShot from "./ProjectShot.astro";
+
+interface Props {
+  project: Project;
+  variant?: "lead" | "default" | "small";
+  /** Heading level, so the plate fits the outline of the page it is on. */
+  heading?: "h2" | "h3";
+  loading?: "eager" | "lazy";
+}
+
+const {
+  project,
+  variant = "default",
+  heading: Heading = "h3",
+  loading,
+} = Astro.props;
+
+const githubUrl = "githubUrl" in project ? project.githubUrl : "";
+const collaborator = "collaborator" in project ? project.collaborator : "";
+const stack = [
+  project.tags.slice(0, variant === "small" ? 3 : 4).join(", "),
+  collaborator && `Built with ${collaborator}`,
+]
+  .filter(Boolean)
+  .join(". ");
+const sizes = {
+  lead: "(min-width: 900px) 760px, 92vw",
+  default: "(min-width: 768px) 620px, 92vw",
+  small: "(min-width: 768px) 360px, 92vw",
+}[variant];
+---
+
+<article
+  class:list={["plate", `plate--${variant}`]}
+  style={`--plate: ${project.plate}`}
+>
+  <ProjectShot
+    project={project}
+    sizes={sizes}
+    loading={loading}
+    decorative
+    class="plate-shot"
+  />
+  <div class="caption">
+    <div class="caption-head">
+      <Heading class="title">
+        <a href={`/projects/${project.slug}`}>{project.title}</a>
+      </Heading>
+      <span class="year">{project.year}</span>
+    </div>
+    <p class="tagline">{project.tagline}</p>
+    <p class="stack">
+      {stack}
+    </p>
+    {
+      (project.liveUrl || githubUrl) && (
+        <div class="links">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Visit the ${project.title} site`}
+            >
+              Visit site <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {githubUrl && (
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} source code`}
+            >
+              Source <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .plate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+  }
+  .caption {
+    padding-top: 1.25rem;
+  }
+  .caption-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The whole plate opens the case study. */
+  .title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .title a:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+  .year,
+  .stack {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+  .year {
+    font-variant-numeric: tabular-nums;
+  }
+  .tagline {
+    max-width: 46ch;
+    margin: 0.7rem 0 0;
+    color: var(--color-text-main);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .stack {
+    margin: 0.6rem 0 0;
+    line-height: 1.6;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.6rem;
+  }
+  .links a {
+    position: relative;
+    z-index: 2;
+    padding: 0.35rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3rem;
+    transition: text-decoration-thickness 0.2s;
+  }
+  .links a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .plate--small .title {
+    font-size: 1.35rem;
+  }
+  .plate--small .tagline {
+    font-size: 0.9375rem;
+  }
+
+  .plate--lead {
+    background: var(--plate);
+    color: oklch(0.99 0.004 262);
+  }
+  .plate--lead .caption {
+    order: -1;
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+  }
+  .plate--lead .title {
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .plate--lead .tagline {
+    max-width: 34ch;
+    margin-top: 1.25rem;
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  }
+  .plate--lead .year,
+  .plate--lead .stack,
+  .plate--lead .tagline {
+    color: inherit;
+  }
+  .plate--lead .links {
+    margin-top: 1.25rem;
+  }
+  .plate--lead :global(.plate-shot) {
+    --shot-inset: 0 0 0 clamp(1.5rem, 4vw, 3.25rem);
+    --shot-ratio: 16 / 11;
+  }
+
+  @media (min-width: 900px) {
+    .plate--lead {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      min-height: 35rem;
+    }
+    .plate--lead .caption {
+      display: flex;
+      flex-direction: column;
+    }
+    .plate--lead .caption-head {
+      display: block;
+    }
+    .plate--lead .year {
+      display: block;
+      margin-top: 0.75rem;
+    }
+    .plate--lead .stack {
+      margin-top: auto;
+      padding-top: 2rem;
+    }
+    .plate--lead :global(.plate-shot) {
+      --shot-inset: clamp(2.5rem, 5vw, 4.5rem) 0 0 0;
+      aspect-ratio: auto;
+      height: 100%;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .plate:hover :global(.plate-shot img) {
+      transform: translateY(-2.5%);
+    }
+    .plate:not(.plate--lead):hover .title a {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plate:hover :global(.plate-shot img) {
+      transform: none;
+    }
+  }
+</style>

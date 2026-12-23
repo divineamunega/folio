@@ -1,0 +1,84 @@
+---
+/**
+ * Project Shot
+ * A project screenshot mounted on a plate in that product's own colour
+ */
+
+import type { Project } from "../../data/projects";
+
+interface Props {
+  project: Pick<Project, "slug" | "title" | "plate" | "focus">;
+  sizes: string;
+  loading?: "eager" | "lazy";
+  /** Leave the alt text empty when the title sits right beside the shot. */
+  decorative?: boolean;
+  class?: string;
+}
+
+const {
+  project,
+  sizes,
+  loading = "lazy",
+  decorative = false,
+  class: className = "",
+} = Astro.props;
+const src = `/projects/shots/${project.slug}`;
+---
+
+<div
+  class:list={["shot", className]}
+  style={`--plate: ${project.plate}; --focus: ${project.focus}`}
+>
+  <div class="shot-drift">
+    <img
+      src={`${src}-1440.webp`}
+      srcset={`${src}-720.webp 720w, ${src}-1440.webp 1440w`}
+      sizes={sizes}
+      alt={decorative ? "" : `Screenshot of ${project.title}`}
+      loading={loading}
+      decoding="async"
+    />
+  </div>
+</div>
+
+<style>
+  .shot {
+    position: relative;
+    overflow: hidden;
+    background: var(--plate);
+    aspect-ratio: var(--shot-ratio, 4 / 3);
+  }
+  .shot-drift {
+    position: absolute;
+    inset: var(--shot-inset, 11% 8% 0);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus) top;
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* The shot settles into its mount as the plate scrolls into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .shot-drift {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: translateY(14%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+  }
+</style>

@@ -35,7 +35,7 @@ Most edits are data, not markup:
 | `src/config/site.ts`       | Name, title, meta description, social links, SEO  |
 | `src/data/projects.ts`     | Projects and their display order (`projectOrder`) |
 | `src/data/talks.ts`        | Conference talks for the Speaking section         |
-| `public/projects/`         | Project screenshots                               |
+| `public/projects/`         | Social preview images; `shots/` has the list images |
 
 Each entry in `projects.ts` generates a page at `/projects/<slug>`.
 

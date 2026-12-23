@@ -81,6 +81,8 @@ The color palette centers on warm tinted neutrals for light mode and cool slate-
 ### Named Rules
 **The Accent Restraint Rule.** The primary Archive Indigo accent must occupy no more than 10% of any viewport. Its purpose is to guide focus, not to saturate the interface.
 
+**The Plate Rule.** Project screenshots are mounted on a flat plate in that product's own brand colour (`plate` in `src/data/projects.ts`). Plates are the exception to the Accent Restraint Rule: the page stays neutral and the work brings the colour. Never use a plate colour for interface elements.
+
 **The Tinted Neutral Rule.** Monochromatic surfaces (pure black #000 or pure white #fff) are prohibited. All neutrals are subtly warm-tinted to avoid looking artificial or clinical.
 
 ## 3. Typography

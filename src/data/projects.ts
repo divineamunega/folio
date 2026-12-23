@@ -1,9 +1,18 @@
+// `tagline` is the one-line pitch used in project lists; `plate` is the colour
+// a project's screenshot is mounted on, taken from that product's own brand;
+// `focus` is the side to keep when the screenshot is cropped.
+// Screenshots for lists live in public/projects/shots as <slug>-720.webp and
+// <slug>-1440.webp.
 export const projects = {
   phishcore: {
     title: "PhishCore",
+    tagline:
+      "Phishing simulations that show security teams how staff really respond, without ever storing a password.",
+    plate: "oklch(0.46 0.21 262)",
+    focus: "left",
     year: "2026",
     description:
-      "Human risk management platform built on controlled phishing simulations — realistic enough to produce honest behavioral signal, engineered so employee passwords are purged at the HTTP boundary and never stored.",
+      "Human risk management platform built on controlled phishing simulations — realistic enough to produce honest behavioral signal, engineered so nothing an employee types into a simulated login page ever leaves their browser.",
     longDescription:
       "PhishCore helps security teams measure how their people respond to phishing under realistic inbox pressure, then coach them without harvesting anything sensitive. An admin proves ownership of a target domain via a DNS TXT record, imports an employee directory, launches controlled campaigns, and watches delivery, open, click, and submission telemetry come back in real time. It is a TypeScript monorepo: a NestJS API with BullMQ workers over PostgreSQL and Redis, a React operations console, and an Astro marketing site, with authentication delegated entirely to WorkOS so the platform never handles a password.",
     tags: ["TypeScript", "NestJS", "PostgreSQL", "Redis", "React", "Docker"],
@@ -14,12 +23,12 @@ export const projects = {
       "High-fidelity, controlled phishing simulations",
       "Cryptographic DNS domain-ownership verification before any launch",
       "Delivery, open, click, and submission telemetry",
-      "Zero credential capture — password characters purged at the HTTP boundary",
+      "Zero credential capture: nothing typed into a simulated login page leaves the browser",
       "WorkOS-delegated authentication and SSO; no passwords handled",
       "Employee directory with validated CSV import",
     ],
     challenges:
-      "The central tension is realism without recklessness. A simulation has to be convincing enough to produce honest behavioral signal, while guaranteeing that no raw credential ever reaches storage — password characters are discarded at the HTTP boundary, so only interaction events are persisted. Every campaign is gated behind cryptographic proof of domain ownership and strict tenant boundaries, so the platform cannot be aimed at a domain its operator does not control, and sensitive themes are locked out by policy defaults rather than left to an operator's judgment.",
+      "The central tension is realism without recklessness. A simulation has to be convincing enough to produce honest behavioral signal, while guaranteeing that no credential is ever collected. Nothing typed into a simulated login page leaves the browser, so only interaction events are sent and stored. Every campaign is gated behind cryptographic proof of domain ownership and strict tenant boundaries, so the platform cannot be aimed at a domain its operator does not control, and sensitive themes are locked out by policy defaults rather than left to an operator's judgment.",
     seoKeywords: [
       "phishing simulation platform",
       "human risk management software",
@@ -32,6 +41,10 @@ export const projects = {
   },
   present: {
     title: "Present",
+    tagline:
+      "One link for a group gift. Friends chip in, and the person celebrating withdraws to their bank. Preparing to launch.",
+    plate: "oklch(0.88 0.17 98)",
+    focus: "center",
     year: "2026",
     description:
       "Group gifting for Nigeria, preparing to launch: friends chip in towards a wishlist from one link, and the person celebrating withdraws to their bank. The hard part is the money: every payment has to be counted exactly once.",
@@ -69,6 +82,10 @@ export const projects = {
   },
   mirror: {
     title: "Mirror",
+    tagline:
+      "Bible verses on church screens, live. Built in Rust, and used in a service at Dominion Impact Church, Lagos.",
+    plate: "oklch(0.8 0.09 278)",
+    focus: "center",
     year: "2026",
     description:
       "Open-source desktop app that puts Bible verses on screen in church, used in a live service by Dominion Impact Church, Lagos. It has to keep up with a preacher in real time, and never lose the screen mid-service.",
@@ -100,6 +117,10 @@ export const projects = {
   },
   clashgrid: {
     title: "ClashGrid",
+    tagline:
+      "One site for a gaming venue: sessions, tournaments, leaderboards, and the staff side behind them.",
+    plate: "oklch(0.56 0.22 18)",
+    focus: "left",
     year: "2026",
     description:
       "One public site for a gaming venue — product and tournament requests, leaderboards, and a protected admin workspace. The hard part was letting gamers signal interest without a request ever reading as a confirmed purchase or tournament spot.",
@@ -131,6 +152,10 @@ export const projects = {
   },
   everbright: {
     title: "Everbright",
+    tagline:
+      "A cleaning company's whole service range, easy to scan and quick to book.",
+    plate: "oklch(0.77 0.12 238)",
+    focus: "left",
     year: "2026",
     description:
       "Marketing site for a Nigerian cleaning and facility-care company, spanning residential, commercial, fumigation, and post-construction work. The challenge was making a wide service range scannable without hiding the detail people need before requesting a quote.",
@@ -162,6 +187,10 @@ export const projects = {
   },
   awaledger: {
     title: "Awaledger",
+    tagline:
+      "Bookkeeping that reads your receipts, drafts the entries, and posts nothing until you confirm.",
+    plate: "oklch(0.67 0.2 33)",
+    focus: "center",
     year: "2026",
     description:
       "Bookkeeping for small businesses: AI turns messy receipt and invoice uploads into reviewable ledger entries, and nothing posts until the owner confirms the numbers.",
@@ -190,6 +219,10 @@ export const projects = {
   },
   praisejah: {
     title: "PraiseJah HealthCare",
+    tagline:
+      "Medical records for a busy clinic: a live patient queue, seven roles, and notes nobody can silently overwrite.",
+    plate: "oklch(0.77 0.1 178)",
+    focus: "left",
     year: "2026",
     description:
       "An electronic medical records system: SOAP notes, a real-time patient queue, vitals, lab orders, and prescriptions across seven clinical roles. The hard part was concurrent editing — notes are versioned, so a stale session can't silently overwrite another clinician's work.",
@@ -221,6 +254,10 @@ export const projects = {
   },
   "jersey-co": {
     title: "Jersey.Co",
+    tagline:
+      "A football-shirt store with a fully interactive cart on a mostly static site.",
+    plate: "oklch(0.62 0.15 150)",
+    focus: "center",
     year: "2025",
     description:
       "Sports-jersey e-commerce store with browsing, cart, and checkout, built on Astro for fast static pages. The interesting part was running a fully interactive cart inside a mostly static site with careful client-side hydration.",
@@ -252,6 +289,10 @@ export const projects = {
   },
   "plant-palace": {
     title: "Plant Palace",
+    tagline:
+      "A plant marketplace with accounts and listings, written without a framework.",
+    plate: "oklch(0.5 0.12 140)",
+    focus: "left",
     year: "2024",
     description:
       "A plant-trading marketplace with user accounts and listing management, built in vanilla HTML, CSS, and JavaScript — the hard part was a robust authentication flow with no framework to lean on.",
@@ -283,6 +324,9 @@ export const projects = {
   },
   "duo-video-share": {
     title: "Duo Video Share",
+    tagline: "Video calls straight from one browser to another over WebRTC.",
+    plate: "oklch(0.7 0.18 25)",
+    focus: "center",
     year: "2024",
     description:
       "Peer-to-peer video sharing over WebRTC, streaming directly between browsers with no server in the middle. Most of the work went into taming peer connections across different browsers and unreliable networks.",
@@ -314,6 +358,10 @@ export const projects = {
   },
   "get-linked": {
     title: "Get Linked",
+    tagline:
+      "A hackathon entry built around smooth animation in plain JavaScript and CSS.",
+    plate: "oklch(0.6 0.25 325)",
+    focus: "left",
     year: "2023",
     description:
       "My Get Linked hackathon entry, built in vanilla JS and CSS around interactive, animated UI. The constraint was keeping complex animations at a smooth 60fps without a library.",
@@ -345,6 +393,9 @@ export const projects = {
   },
   "news-portal": {
     title: "News Portal",
+    tagline: "A campus news site with its own CMS, accounts, and live updates.",
+    plate: "oklch(0.84 0.11 200)",
+    focus: "left",
     year: "2024",
     description:
       "A full-stack news portal (React, Node, MongoDB) with a CMS, authentication, and live updates. The engineering problem was a schema that scales alongside real-time updates that don't overload the server.",
@@ -377,6 +428,10 @@ export const projects = {
   },
   formfillr: {
     title: "FormFillr",
+    tagline:
+      "A Chrome extension that fills in web forms from a profile kept on your device.",
+    plate: "oklch(0.52 0.23 295)",
+    focus: "left",
     year: "2025",
     description:
       "A Chrome extension that reads a web form and uses AI to fill it from your saved profile. The tricky parts were detecting fields reliably across wildly different DOMs and keeping all profile data local and private.",
@@ -431,3 +486,10 @@ export const orderedProjects = projectOrder.map((slug) => ({
   slug,
   ...projects[slug],
 }));
+
+export type Project = (typeof orderedProjects)[number];
+
+// The projects that get a full plate on the homepage; the rest are indexed.
+const LEAD_COUNT = 5;
+export const leadProjects = orderedProjects.slice(0, LEAD_COUNT);
+export const indexedProjects = orderedProjects.slice(LEAD_COUNT);
