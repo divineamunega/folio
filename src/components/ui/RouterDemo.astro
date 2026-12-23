@@ -1,0 +1,313 @@
+---
+/**
+ * Router Demo
+ * The talk's idea, small enough to try: type a prompt, see what gets stripped
+ * and which model it goes to. Rendered on the server, then live in the browser.
+ */
+
+import { routePrompt, type RouteId } from "../../lib/prompt-router";
+
+const samples = [
+  {
+    label: "Something private",
+    prompt:
+      "Write a birthday message for ada@example.com. Her number is 0803 555 0142.",
+  },
+  {
+    label: "Some code",
+    prompt: "Why does my TypeScript function return undefined?",
+  },
+  { label: "Some maths", prompt: "What is 15% of 48,000?" },
+  { label: "Small talk", prompt: "Plan me a quiet weekend in Abeokuta." },
+];
+
+const routes: { id: RouteId; name: string; note: string }[] = [
+  { id: "code", name: "Code model", note: "Slower, best at programming" },
+  { id: "maths", name: "Reasoning model", note: "Works through the steps" },
+  { id: "chat", name: "Small chat model", note: "Fast and cheap" },
+];
+
+const initial = routePrompt(samples[0].prompt);
+---
+
+<div class="demo" data-router-demo data-route={initial.route}>
+  <div class="ask">
+    <label for="router-prompt">Try the router</label>
+    <textarea
+      id="router-prompt"
+      rows="3"
+      maxlength="200"
+      autocomplete="off"
+      spellcheck="false"
+      aria-describedby="router-note">{samples[0].prompt}</textarea
+    >
+    <div class="samples" role="group" aria-label="Example prompts">
+      {
+        samples.map((sample, i) => (
+          <button
+            type="button"
+            data-prompt={sample.prompt}
+            aria-pressed={i === 0 ? "true" : "false"}
+          >
+            {sample.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="seen">
+    <h4>What the model sees</h4>
+    <p data-seen>
+      {
+        initial.segments.map((segment) =>
+          segment.kind === "text" ? (
+            segment.value
+          ) : (
+            <mark>{segment.value} removed</mark>
+          ),
+        )
+      }
+    </p>
+  </div>
+
+  <div class="where">
+    <h4>Where it goes</h4>
+    <ul>
+      {
+        routes.map((route) => (
+          <li data-route-id={route.id}>
+            <span class="route-name">{route.name}</span>
+            <span class="route-note" data-note={route.note}>
+              {route.id === initial.route ? initial.reason : route.note}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <p id="router-note" class="note">
+    A toy version that runs on simple rules. Nothing you type leaves this page.
+  </p>
+  <p class="sr-only" role="status" data-status></p>
+</div>
+
+<style>
+  /* The plate is the same peach in both themes, so its ink is fixed too. */
+  .demo {
+    --ink: oklch(0.2 0.03 70);
+    --peach: var(--color-peach);
+    --row: 4.25rem;
+    display: grid;
+    gap: 2.25rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--peach);
+    color: var(--ink);
+  }
+  label,
+  h4 {
+    display: block;
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 1rem 1.125rem;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background: oklch(0.99 0.012 80);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    resize: none;
+  }
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  button {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 200ms,
+      color 200ms;
+  }
+  button:hover {
+    background: color-mix(in oklch, var(--ink) 12%, transparent);
+  }
+  button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--peach);
+  }
+  .demo :focus-visible {
+    outline-color: var(--ink);
+    outline-offset: 3px;
+  }
+  .seen p {
+    min-height: 3.2em;
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  /* `mark` elements are also created in the browser, outside Astro's scoping. */
+  .seen :global(mark) {
+    padding: 0.1em 0.45em;
+    background: var(--ink);
+    color: var(--peach);
+    font-size: 0.875em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  ul {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border-block: 2px solid var(--ink);
+    list-style: none;
+  }
+  /* One bar slides to whichever route wins. */
+  ul::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--row);
+    background: var(--ink);
+    transform: translateY(calc(var(--row) * var(--active)));
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .demo[data-route="code"] {
+    --active: 0;
+  }
+  .demo[data-route="maths"] {
+    --active: 1;
+  }
+  .demo[data-route="chat"] {
+    --active: 2;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--row);
+    padding-inline: 1.125rem;
+    transition: color 250ms;
+  }
+  .demo[data-route="code"] li:nth-child(1),
+  .demo[data-route="maths"] li:nth-child(2),
+  .demo[data-route="chat"] li:nth-child(3) {
+    color: var(--peach);
+  }
+  .route-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .route-note {
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .note {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 900px) {
+    .demo {
+      grid-template:
+        "ask seen" auto
+        "ask where" auto
+        "note where" 1fr / minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    .ask {
+      grid-area: ask;
+    }
+    .seen {
+      grid-area: seen;
+    }
+    .where {
+      grid-area: where;
+    }
+    .note {
+      grid-area: note;
+      align-self: end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ul::before,
+    li,
+    button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { routePrompt } from "../../lib/prompt-router";
+
+  const demo = document.querySelector<HTMLElement>("[data-router-demo]");
+  if (demo) {
+    const input = demo.querySelector("textarea")!;
+    const seen = demo.querySelector("[data-seen]")!;
+    const status = demo.querySelector("[data-status]")!;
+    const buttons = demo.querySelectorAll<HTMLButtonElement>("[data-prompt]");
+    const rows = demo.querySelectorAll<HTMLElement>("[data-route-id]");
+    let announce = 0;
+
+    const render = () => {
+      const { segments, route, reason } = routePrompt(input.value);
+      demo.dataset.route = route;
+      seen.replaceChildren(
+        ...segments.map((segment) => {
+          if (segment.kind === "text") return segment.value;
+          const mark = document.createElement("mark");
+          mark.textContent = `${segment.value} removed`;
+          return mark;
+        }),
+      );
+      let winner = "";
+      rows.forEach((row) => {
+        const note = row.querySelector<HTMLElement>("[data-note]")!;
+        const won = row.dataset.routeId === route;
+        note.textContent = won ? reason : note.dataset.note!;
+        if (won) winner = row.querySelector(".route-name")!.textContent!;
+      });
+      buttons.forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.prompt === input.value),
+        ),
+      );
+      // Wait for a pause in typing before telling screen readers.
+      clearTimeout(announce);
+      announce = window.setTimeout(() => {
+        const removed = segments.filter((s) => s.kind === "removed").length;
+        status.textContent = `Goes to the ${winner}. ${reason}. ${removed} private ${removed === 1 ? "detail" : "details"} removed.`;
+      }, 700);
+    };
+
+    input.addEventListener("input", render);
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        input.value = button.dataset.prompt!;
+        render();
+      }),
+    );
+  }
+</script>

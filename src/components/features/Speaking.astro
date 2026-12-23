@@ -1,102 +1,152 @@
 ---
 /**
  * Speaking Section
- * Conference talks and technical sessions
+ * The latest talk, a working miniature of its idea, then earlier talks
  */
 
 import Section from "../layout/Section.astro";
+import RouterDemo from "../ui/RouterDemo.astro";
+import { siteConfig } from "../../config/site";
 import { talks } from "../../data/talks";
+
+const [latest, ...earlier] = talks;
+const inviteLink = `mailto:${siteConfig.author.email}?subject=${encodeURIComponent("Speaking invitation")}`;
 ---
 
 <Section id="speaking" ariaLabel="Conference talks and speaking">
-  <div class="split-layout">
-    <div class="sidebar space-y-4">
-      <h2
-        class="text-text-main text-3xl font-medium tracking-tight md:text-4xl"
-      >
-        Speaking
-      </h2>
-      <p class="text-text-muted max-w-sm text-base leading-relaxed font-light">
-        Talks on the systems I build — most recently the routing layer between an
-        application and the AI models it depends on.
-      </p>
-    </div>
-    <div class="list">
-      {
-        talks.map((talk) => {
-          const Tag = talk.url ? "a" : "div";
-          return (
-            <Tag
-              {...(talk.url
-                ? { href: talk.url, target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-              class="item-row group block"
-            >
-              <div class="space-y-3">
-                <div class="flex flex-wrap items-center gap-3">
-                  {talk.event && (
-                    <span class="text-text-muted font-mono text-xs">
-                      {[talk.event, talk.year].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
-                </div>
-                <h3 class="text-text-main group-hover:text-accent max-w-2xl text-xl font-medium text-pretty transition-colors">
-                  {talk.title}
-                </h3>
-                <p class="text-text-muted max-w-2xl text-sm leading-relaxed">
-                  {talk.description}
-                </p>
-                {talk.url && (
-                  <span class="text-accent group-hover:text-accent-light inline-flex items-center gap-1.5 font-mono text-xs transition-colors">
-                    <span>View session</span>
-                    <span aria-hidden="true">↗</span>
-                  </span>
-                )}
-              </div>
-            </Tag>
-          );
-        })
-      }
+  <h2
+    class="text-text-main mb-14 text-[clamp(2.75rem,7vw,5.75rem)] leading-[0.96] font-black tracking-[-0.035em] text-balance md:mb-20"
+  >
+    Speaking.
+  </h2>
+
+  <div class="feature">
+    {
+      latest.photo && (
+        <img
+          class="photo"
+          src={`${latest.photo.src}-1280.webp`}
+          srcset={`${latest.photo.src}-640.webp 640w, ${latest.photo.src}-1280.webp 1280w`}
+          sizes="(min-width: 768px) 500px, 92vw"
+          alt={latest.photo.alt}
+          width="1280"
+          height="1600"
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
+    <div class="talk">
+      <p class="when">{latest.event}, {latest.date}</p>
+      <h3>{latest.title}</h3>
+      <p class="about">{latest.description}</p>
+      <div class="links">
+        {
+          latest.url && (
+            <a href={latest.url} target="_blank" rel="noopener noreferrer">
+              Session details <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+        <a href={inviteLink}>Invite me to speak</a>
+      </div>
     </div>
   </div>
 
-  <style>
-    .split-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 3rem;
-    }
-    @media (min-width: 768px) {
-      .split-layout {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: 4rem;
-      }
-      .sidebar {
-        grid-column: span 4;
-        position: sticky;
-        top: 7rem;
-        height: fit-content;
-      }
-      .list {
-        grid-column: span 8;
-      }
-    }
-    .list {
-      display: flex;
-      flex-direction: column;
-    }
-    .item-row {
-      display: block;
-      border-bottom: 1px solid var(--color-border-default);
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      padding: 2.5rem 0;
-    }
-    .item-row:first-child {
-      border-top: 1px solid var(--color-border-default);
-    }
-    a.item-row:hover {
-      border-color: var(--color-text-main);
-      padding-left: 1rem;
-    }
-  </style>
+  <RouterDemo />
+
+  {
+    earlier.length > 0 && (
+      <ul class="earlier">
+        {earlier.map((talk) => (
+          <li>
+            <h3>
+              {talk.url ? <a href={talk.url}>{talk.title}</a> : talk.title}
+            </h3>
+            <p class="when">
+              {talk.event}, {talk.date}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </Section>
+
+<style>
+  .feature {
+    display: grid;
+    gap: 2rem;
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .when {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+  }
+  h3 {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .talk h3 {
+    margin-top: 1rem;
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+    line-height: 1.08;
+  }
+  .about {
+    max-width: 52ch;
+    margin: 1.5rem 0 0;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.5rem;
+  }
+  .links a {
+    padding: 0.35rem 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3rem;
+  }
+  .links a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .earlier {
+    margin: clamp(3.5rem, 7vw, 5rem) 0 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border-default);
+    list-style: none;
+  }
+  .earlier li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--color-border-default);
+  }
+  .earlier h3 {
+    font-size: 1.375rem;
+  }
+  @media (min-width: 768px) {
+    .feature {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: end;
+      gap: clamp(2rem, 5vw, 4.5rem);
+    }
+  }
+</style>

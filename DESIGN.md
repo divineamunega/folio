@@ -69,7 +69,7 @@ The color palette centers on warm tinted neutrals for light mode and cool slate-
 - **Archive Indigo** (#6366f1 / oklch(0.585 0.233 268)): The primary brand action color. Used sparingly (under 10% surface area) for subtle accents, highlight badges, and focus indicators.
 
 ### Secondary
-- **Peach Alert** (#ffc965): Reserved for secondary actions, interactive toggles, or highlight text flags.
+- **Peach Alert** (#ffc965): Reserved for secondary actions, interactive toggles, or highlight text flags. Also the plate behind interactive demos, such as the router in the Speaking section.
 
 ### Neutral
 - **Alabaster BG** (#fafafa / oklch(0.985 0.005 60)): The primary background surface in light mode. Soft and readable.
