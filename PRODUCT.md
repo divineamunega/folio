@@ -8,7 +8,7 @@ brand
 Recruiters, hiring managers, and potential freelance clients looking for high-quality software engineering and full-stack development expertise. Visitors need to quickly assess technical skills, view recent projects, read technical articles, and establish a reliable contact channel.
 
 ## Product Purpose
-To showcase Divinne Amunega's engineering capabilities, professional experience, and design sensibilities. It serves as a premium digital home that builds immediate trust, demonstrates expert execution, and facilitates career and contract opportunities.
+To showcase Divine Amunega's engineering capabilities, professional experience, and design sensibilities. It serves as a premium digital home that builds immediate trust, demonstrates expert execution, and facilitates career and contract opportunities.
 
 ## Brand Personality
 Luxury/Refined Minimalist. The experience feels editorial, precise, and understated. Confidence is shown through high typographic contrast, generous whitespace, smooth transitions, and flawless details rather than flashy decorations.

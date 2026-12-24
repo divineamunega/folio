@@ -1,6 +1,6 @@
 # folio
 
-Source for [divinne.dev](https://divinne.dev), the portfolio of Divinne Amunega, a software engineer in Lagos building backend and AI-integrated systems. I'm currently building [PhishCore](https://phishcore.com).
+Source for [divinne.dev](https://divinne.dev), the portfolio of Divine Amunega, a software engineer in Lagos building backend and AI-integrated systems. I'm currently building [PhishCore](https://phishcore.com).
 
 ## Stack
 

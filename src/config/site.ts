@@ -4,16 +4,15 @@
  */
 
 export const siteConfig = {
-  name: "Divinne Amunega",
-  title:
-    "Divinne Amunega - Software Engineer Nigeria | Backend, AI, TypeScript",
+  name: "Divine Amunega",
+  title: "Divine Amunega - Software Engineer Nigeria | Backend, AI, TypeScript",
   description:
     "Software engineer in Lagos, Nigeria building backend and AI-integrated systems in TypeScript and Node.js — API services, model routing, and data pipelines over PostgreSQL and Redis. Currently building PhishCore, a human risk management platform. Available for backend, AI, and full-stack engineering roles, remote or on-site.",
   url: "https://divinne.dev",
   ogImage: "https://divinne.dev/og-image.png",
   author: {
-    name: "Divinne Amunega",
-    alternateName: "Divine Amunega",
+    name: "Divine Amunega",
+    alternateName: "Divinne",
     email: "divineamunega@gmail.com",
     image: "/person.jpg",
     jobTitle: "Software Engineer",
@@ -76,6 +75,6 @@ export const seoKeywords = [
   "Africa software engineer",
 
   // Personal brand
-  "Divinne Amunega",
   "Divine Amunega",
+  "Divinne",
 ] as const;
