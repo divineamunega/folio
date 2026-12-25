@@ -94,15 +94,18 @@ const initial = routePrompt(samples[0].prompt);
 </div>
 
 <style>
-  /* The plate is the same peach in both themes, so its ink is fixed too. */
+  /*
+   * The hero's indigo, a step deeper so small text on it stays readable. It is
+   * the same in both themes, so its ink is fixed too.
+   */
   .demo {
-    --ink: oklch(0.2 0.03 70);
-    --peach: var(--color-peach);
+    --ink: oklch(0.985 0.005 60);
+    --plate: color-mix(in oklab, var(--color-accent) 88%, black);
     --row: 4.25rem;
     display: grid;
     gap: 2.25rem;
     padding: clamp(1.5rem, 4vw, 3rem);
-    background: var(--peach);
+    background: var(--plate);
     color: var(--ink);
   }
   label,
@@ -119,8 +122,8 @@ const initial = routePrompt(samples[0].prompt);
     padding: 1rem 1.125rem;
     border: 2px solid var(--ink);
     border-radius: 0;
-    background: oklch(0.99 0.012 80);
-    color: var(--ink);
+    background: var(--ink);
+    color: oklch(0.16 0.008 60);
     font: inherit;
     font-size: 1.125rem;
     line-height: 1.5;
@@ -149,7 +152,7 @@ const initial = routePrompt(samples[0].prompt);
   }
   button[aria-pressed="true"] {
     background: var(--ink);
-    color: var(--peach);
+    color: var(--plate);
   }
   .demo :focus-visible {
     outline-color: var(--ink);
@@ -166,7 +169,7 @@ const initial = routePrompt(samples[0].prompt);
   .seen :global(mark) {
     padding: 0.1em 0.45em;
     background: var(--ink);
-    color: var(--peach);
+    color: var(--plate);
     font-size: 0.875em;
     font-weight: 600;
     white-space: nowrap;
@@ -209,7 +212,7 @@ const initial = routePrompt(samples[0].prompt);
   .demo[data-route="code"] li:nth-child(1),
   .demo[data-route="maths"] li:nth-child(2),
   .demo[data-route="chat"] li:nth-child(3) {
-    color: var(--peach);
+    color: var(--plate);
   }
   .route-name {
     font-size: 1.125rem;

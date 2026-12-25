@@ -1,0 +1,218 @@
+---
+/**
+ * Gallery
+ * A full-width wall of photos. Rows justify themselves with flexbox, so
+ * nothing is cropped and no layout script is needed.
+ */
+
+import BaseLayout from "../components/layout/BaseLayout.astro";
+import Footer from "../components/layout/Footer.astro";
+import Navbar from "../components/layout/Navbar.astro";
+import GalleryPhoto from "../components/ui/GalleryPhoto.astro";
+import { gallery } from "../data/gallery";
+
+const title = "Gallery | Divine Amunega";
+const description =
+  "Photos of Divine Amunega at conferences, on stage and with friends.";
+---
+
+<BaseLayout title={title} description={description}>
+  <Navbar />
+
+  <main class="wall">
+    <h1 class="sr-only">Gallery</h1>
+    {
+      gallery.map((photo, i) => (
+        <GalleryPhoto photo={photo} loading={i < 12 ? "eager" : "lazy"} />
+      ))
+    }
+  </main>
+
+  <dialog class="viewer" aria-label="Photo viewer" data-viewer>
+    <img alt="" draggable="false" />
+    <div class="controls">
+      <button type="button" data-step="-1" aria-label="Previous photo">
+        <span aria-hidden="true">←</span>
+      </button>
+      <button type="button" data-close>Close</button>
+      <button type="button" data-step="1" aria-label="Next photo">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </dialog>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .wall {
+    --row: clamp(8rem, 17vw, 22rem);
+    --gap: clamp(0.375rem, 0.6vw, 0.625rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    padding: calc(4rem + var(--gap)) var(--gap) 5rem;
+  }
+  /* Takes up the slack in the last row so its photos keep their size. */
+  .wall::after {
+    content: "";
+    flex: 100000 1 0;
+  }
+
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: clamp(1rem, 4vh, 2.5rem) 1rem 1.25rem;
+    border: 0;
+    background: color-mix(in oklab, var(--color-bg) 72%, transparent);
+    color: var(--color-text-main);
+    backdrop-filter: blur(48px);
+    cursor: zoom-out;
+    touch-action: pan-y;
+  }
+  .viewer::backdrop {
+    background: none;
+  }
+  .viewer[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .viewer img {
+    flex: 1;
+    max-width: 100%;
+    min-height: 0;
+    object-fit: contain;
+    user-select: none;
+  }
+  .controls {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .controls button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 200ms;
+  }
+  .controls button:hover {
+    background: color-mix(in oklab, var(--color-text-main) 12%, transparent);
+  }
+</style>
+
+<style is:global>
+  html:has(.viewer[open]) {
+    overflow: hidden;
+  }
+  /* The tapped photo grows into the viewer, and shrinks back on close. */
+  ::view-transition-group(photo) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+</style>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>("a[data-photo]"),
+  ];
+  if (viewer && links.length) {
+    const image = viewer.querySelector("img")!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let current = 0;
+
+    const thumb = () => links[current].querySelector("img")!;
+    const show = (index: number) => {
+      current = (index + links.length) % links.length;
+      image.src = links[current].href;
+      image.alt = thumb().alt;
+    };
+
+    /** Runs `change` while one image morphs into the other, where supported. */
+    const morph = async (
+      from: HTMLElement,
+      to: HTMLElement,
+      change: () => void,
+    ) => {
+      if (!document.startViewTransition || calm.matches) return change();
+      from.style.viewTransitionName = "photo";
+      const transition = document.startViewTransition(() => {
+        from.style.viewTransitionName = "";
+        change();
+        to.style.viewTransitionName = "photo";
+      });
+      await transition.finished.catch(() => {});
+      to.style.viewTransitionName = "";
+    };
+
+    const open = async (index: number) => {
+      show(index);
+      // Give the large file a moment, but never hold the tap up for long.
+      await Promise.race([
+        image.decode().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 300)),
+      ]);
+      if (!viewer.open) morph(thumb(), image, () => viewer.showModal());
+    };
+    const close = () => {
+      if (!viewer.open) return;
+      // The photo may be off screen after stepping through others.
+      links[current].scrollIntoView({ block: "nearest", behavior: "instant" });
+      morph(image, thumb(), () => viewer.close());
+    };
+
+    links.forEach((link, index) =>
+      link.addEventListener("click", (event) => {
+        // Leave "open in a new tab" alone.
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        // Without hover, the first tap turns the photo and the second opens it.
+        if ("flip" in link.dataset && matchMedia("(hover: none)").matches) {
+          const turned = link.toggleAttribute("data-turned");
+          if (turned) return;
+        }
+        open(index);
+      }),
+    );
+    viewer.addEventListener("click", (event) => {
+      if (swiped) {
+        swiped = false;
+        return;
+      }
+      const button = (event.target as Element).closest("button");
+      if (button?.dataset.step) show(current + Number(button.dataset.step));
+      else close();
+    });
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") show(current + 1);
+      if (event.key === "ArrowLeft") show(current - 1);
+    });
+    let startX = 0;
+    let swiped = false;
+    viewer.addEventListener("pointerdown", (event) => {
+      startX = event.clientX;
+      swiped = false;
+    });
+    viewer.addEventListener("pointerup", (event) => {
+      const distance = event.clientX - startX;
+      if (Math.abs(distance) < 50) return;
+      swiped = true;
+      show(current + (distance < 0 ? 1 : -1));
+    });
+    viewer.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+    // Return to the photo last viewed, not the one first opened.
+    viewer.addEventListener("close", () =>
+      links[current].focus({ preventScroll: true }),
+    );
+  }
+</script>

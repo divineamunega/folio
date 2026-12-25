@@ -1,0 +1,130 @@
+---
+/**
+ * Gallery Photo
+ * One photo on the wall. A photo with a `back` turns over on hover.
+ */
+
+import type { Photo } from "../../data/gallery";
+
+interface Props {
+  photo: Photo;
+  loading?: "eager" | "lazy";
+}
+
+const { photo, loading = "lazy" } = Astro.props;
+const { slug, width, height, back } = photo;
+
+const ratio = width / height;
+const small = `/gallery/${slug}-sm.webp`;
+const large = `/gallery/${slug}-lg.webp`;
+const smallWidth = Math.round((width * 800) / Math.max(width, height));
+---
+
+<a
+  href={large}
+  class:list={{ flip: back }}
+  style={`--ratio: ${ratio.toFixed(4)}`}
+  data-photo
+  data-flip={back ? "" : undefined}
+>
+  <span class="faces">
+    <img
+      src={small}
+      srcset={`${small} ${smallWidth}w, ${large} ${width}w`}
+      sizes={`(min-width: 800px) ${Math.round(ratio * 20)}vw, ${Math.round(ratio * 160)}px`}
+      alt={photo.alt}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding="async"
+    />
+    {
+      back && (
+        <img
+          class="back"
+          src={`/gallery/${back}-sm.webp`}
+          alt=""
+          decoding="async"
+        />
+      )
+    }
+  </span>
+</a>
+
+<style>
+  /* Width and growth both follow the ratio, so a row shares one height.
+     The 100 keeps a lone portrait growing: a total below 1 leaves a gap. */
+  a {
+    flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row));
+    min-width: 0;
+    cursor: zoom-in;
+  }
+  a:focus-visible {
+    z-index: 1;
+    outline-offset: 2px;
+  }
+  .faces {
+    position: relative;
+    display: block;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ratio);
+    background: var(--color-border-default);
+    object-fit: cover;
+  }
+
+  .flip {
+    position: relative;
+    perspective: 60rem;
+  }
+  .flip .faces {
+    transform-style: preserve-3d;
+    transition: transform 800ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .flip img {
+    backface-visibility: hidden;
+  }
+  .flip .back {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    transform: rotateY(180deg);
+  }
+  .flip:focus-visible .faces,
+  .flip[data-turned] .faces {
+    transform: rotateY(180deg);
+  }
+  @media (hover: hover) {
+    .flip:hover {
+      z-index: 1;
+    }
+    .flip:hover .faces {
+      transform: rotateY(180deg);
+    }
+  }
+
+  /* Photos rise into place as they scroll in. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      a:not(.flip) .faces {
+        animation: arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 80%;
+      }
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.15;
+      transform: translateY(2.5rem) scale(0.94);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flip .faces {
+      transition: none;
+    }
+  }
+</style>

@@ -69,7 +69,7 @@ The color palette centers on warm tinted neutrals for light mode and cool slate-
 - **Archive Indigo** (#6366f1 / oklch(0.585 0.233 268)): The primary brand action color. Used sparingly (under 10% surface area) for subtle accents, highlight badges, and focus indicators.
 
 ### Secondary
-- **Peach Alert** (#ffc965): Reserved for secondary actions, interactive toggles, or highlight text flags. Also the plate behind interactive demos, such as the router in the Speaking section.
+- **Peach Alert** (#ffc965): Reserved for secondary actions, interactive toggles, or highlight text flags.
 
 ### Neutral
 - **Alabaster BG** (#fafafa / oklch(0.985 0.005 60)): The primary background surface in light mode. Soft and readable.
@@ -83,7 +83,7 @@ The color palette centers on warm tinted neutrals for light mode and cool slate-
 
 **The Plate Rule.** Project screenshots are mounted on a flat plate in that product's own brand colour (`plate` in `src/data/projects.ts`). Plates are the exception to the Accent Restraint Rule: the page stays neutral and the work brings the colour. Never use a plate colour for interface elements.
 
-**The Crossing Rule.** The hero portrait sits on an Archive Indigo plate, the one large use of the accent. The name runs across the plate's edge and changes to Alabaster where it crosses. It happens once, in the hero. Don't repeat it on other headings.
+**The Crossing Rule.** The hero portrait sits on an Archive Indigo plate, one of two large uses of the accent; the other is the router demo in the Speaking section, a step deeper so its small text stays readable. The name runs across the plate's edge and changes to Alabaster where it crosses. It happens once, in the hero. Don't repeat it on other headings.
 
 **The Tinted Neutral Rule.** Monochromatic surfaces (pure black #000 or pure white #fff) are prohibited. All neutrals are subtly warm-tinted to avoid looking artificial or clinical.
 
